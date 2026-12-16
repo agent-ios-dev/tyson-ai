@@ -222,17 +222,33 @@ main > section {
 }
 .send-button svg { width: 25px; height: 25px; }
 .tabs {
+  --tab-inset: 3px;
+  position: relative;
   display: flex;
   width: 188px;
   height: 62px;
-  padding: 3px;
+  padding: var(--tab-inset);
   border-radius: 32px;
   border-color: rgb(255 255 255 / 68%);
   background: radial-gradient(ellipse at 23% 0%, rgb(255 255 255 / 31%), transparent 69%), linear-gradient(155deg, #b2b2b2, #777 63%, #626262);
   box-shadow: inset 0 1px 2px rgb(255 255 255 / 46%), inset 0 -1px 2px rgb(0 0 0 / 31%);
 }
+.tabs::before {
+  content: "";
+  position: absolute;
+  inset: var(--tab-inset) auto var(--tab-inset) var(--tab-inset);
+  width: calc(50% - var(--tab-inset));
+  border-radius: 28px;
+  background: linear-gradient(155deg, #fff, #dedede);
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 320ms cubic-bezier(.22, .82, .25, 1);
+}
+.app[data-view="settings"] .tabs::before { transform: translateX(100%); }
 .tab {
+  position: relative;
   flex: 1;
+  min-width: 0;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -243,9 +259,10 @@ main > section {
   font-weight: 700;
   font-size: .7rem;
   color: #161616;
+  transition: color 180ms ease;
 }
-.tab svg { width: 29px; height: 29px; }
-.tab[aria-current] { flex: 1.2; color: #004c9b; background: linear-gradient(155deg, #fff, #dedede); }
+.tab svg { width: 29px; height: 29px; transition: color 180ms ease; }
+.tab[aria-current] { color: #004c9b; }
 .tab[aria-current] svg { color: #0086fd; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }

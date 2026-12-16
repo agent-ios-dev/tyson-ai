@@ -138,7 +138,7 @@ window.addEventListener("pageshow", event => {
   if (event.persisted && view === "voice") showVoiceState("Разговор завершён.", "idle", true);
 });
 window.addEventListener("hashchange", () => showView(location.hash === "#settings" ? "settings" : "chat"));
-for (const link of document.querySelectorAll(".tabs a, .brand")) {
+for (const link of document.querySelectorAll(".tabs a")) {
   link.addEventListener("click", () => showView(link.hash === "#settings" ? "settings" : "chat"));
 }
 

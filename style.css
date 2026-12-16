@@ -35,23 +35,8 @@ svg:not(.icons) {
   height: 100vh;
   height: var(--app-height, 100dvh);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-.topbar {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  height: clamp(75px, calc(100dvh - 747px), 127px);
-  padding-top: max(env(safe-area-inset-top), clamp(16px, calc(100dvh - 810px), 64px));
-}
-.brand {
-  display: grid;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 8px;
-  border-radius: 12px;
-  font-weight: 650;
-  text-decoration: none;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: max(16px, env(safe-area-inset-top));
 }
 
 .viewport { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }

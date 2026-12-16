@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Тайсон — умный помощник для переписки и живых разговоров.">
+  <title>Тайсон</title>
+  <link rel="icon" href="./assets/tyson-idle.webp" type="image/webp">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M9.6 2.9a3.4 3.4 0 0 1 4.8 0l6.7 6.7a3.4 3.4 0 0 1 0 4.8l-6.7 6.7a3.4 3.4 0 0 1-4.8 0l-6.7-6.7a3.4 3.4 0 0 1 0-4.8z"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="icon-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></symbol>
+  </svg>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#chat" aria-label="Тайсон, чат">Тайсон</a>
+    </header>
+    <main class="viewport" id="viewport">
+      <section id="chat" aria-labelledby="chat-title">
+        <div class="hero">
+          <div class="hero-portrait mascot"><img src="./assets/tyson-idle.webp" alt="" width="368" height="480"></div>
+          <div class="hero-copy">
+            <h1 id="chat-title">Тайсон</h1>
+            <p>О чём поговорим сегодня?</p>
+            <button type="button" class="primary-button voice-link" data-voice aria-describedby="voice-privacy">Начать голосовой чат</button>
+          </div>
+        </div>
+        <ol class="messages" id="messages" aria-label="История чата" aria-live="polite"></ol>
+      </section>
+      <section id="voice" aria-labelledby="voice-title" hidden>
+        <div class="voice-card">
+          <h1 id="voice-title">Тайсон</h1>
+          <div class="voice-avatar mascot" aria-hidden="true"><img src="./assets/tyson-idle.webp" alt="" width="368" height="480"></div>
+          <div class="voice-bottom">
+            <p id="voice-status" class="voice-status" role="status">Подключается…</p>
+            <button class="primary-button" id="voice-retry" type="button" hidden>Повторить</button>
+          </div>
+          <p class="visually-hidden" id="voice-caption"></p>
+        </div>
+      </section>
+      <section id="settings" aria-labelledby="settings-title" hidden>
+        <div class="profile">
+          <h1 id="settings-title">Тайсон</h1>
+          <div class="profile-portrait mascot"><img src="./assets/tyson-idle.webp" alt="Чёрно-белый кот Тайсон" width="368" height="480"></div>
+        </div>
+        <h2 class="group-title">Настройки</h2>
+        <div class="settings-group">
+          <button class="setting-row" type="button" data-voice>
+            <span>Голос Тайсона <small id="voice-name">Puck</small></span><svg aria-hidden="true"><use href="#icon-wave"/></svg>
+          </button>
+          <label class="setting-row">
+            <span>Уменьшить прозрачность</span><input id="transparency" type="checkbox" role="switch">
+          </label>
+          <button class="setting-row clear-chat" type="button">Очистить чат</button>
+        </div>
+      </section>
+    </main>
+    <footer class="dock">
+      <div id="chat-controls">
+        <div class="chat-status" id="chat-status" role="status" hidden></div>
+        <form class="composer glass">
+          <textarea id="message" rows="1" maxlength="4000" placeholder="Общайся с Тайсоном" aria-label="Сообщение Тайсону" required></textarea>
+          <button class="icon-button send-button" type="submit" aria-label="Отправить" title="Отправить" disabled><svg aria-hidden="true"><use href="#icon-send"/></svg></button>
+        </form>
+      </div>
+      <button class="primary-button" id="voice-end" type="button" hidden>Закрыть</button>
+      <nav class="tabs glass" aria-label="Разделы Тайсона">
+        <a href="#chat" class="tab" aria-current="page"><svg aria-hidden="true"><use href="#icon-chat"/></svg><span>Чат</span></a>
+        <a href="#settings" class="tab"><svg aria-hidden="true"><use href="#icon-settings"/></svg><span>Настройки</span></a>
+      </nav>
+    </footer>
+  </div>
+  <p class="visually-hidden" id="voice-privacy">Во время разговора звук с микрофона передаётся Gemini.</p>
+  <dialog class="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Начать новый чат?</h2>
+      <p>Текущая переписка на этом устройстве будет удалена.</p>
+      <div class="confirm-actions">
+        <button class="soft-button" value="cancel" autofocus>Отмена</button>
+        <button class="soft-button destructive" value="confirm">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

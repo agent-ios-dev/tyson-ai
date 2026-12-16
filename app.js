@@ -16,10 +16,6 @@ const voiceEnd = $("#voice-end");
 const voiceRetry = $("#voice-retry");
 const transparency = $("#transparency");
 const historyKey = "tyson.conversation.v1";
-const starts = [
-  { role: "user", text: "Привет, кто ты?" },
-  { role: "assistant", text: "Привет, я Тайсон,\nчто будем делать\nсегодня?" }
-];
 
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -45,13 +41,11 @@ function endpoint(path) {
 }
 
 function renderMessages() {
-  const isExample = !conversation.length && !pending;
-  const turns = isExample ? starts : [...conversation];
+  const turns = [...conversation];
   if (pending) turns.push({ role: "assistant", text: "Тайсон думает…", waiting: true });
   const items = turns.map(turn => {
     const item = document.createElement("li");
     item.classList.add("message", turn.role);
-    if (isExample) item.classList.add("intro");
     if (turn.waiting) item.classList.add("waiting");
     const speaker = document.createElement("span");
     speaker.className = "visually-hidden";
@@ -62,7 +56,7 @@ function renderMessages() {
     return item;
   });
   messages.replaceChildren(...items);
-  if (!isExample && view === "chat") viewport.scrollTop = viewport.scrollHeight;
+  if (turns.length && view === "chat") viewport.scrollTop = viewport.scrollHeight;
 }
 
 function sizeComposer() {

@@ -15,6 +15,8 @@ const voiceStatus = $("#voice-status");
 const voiceEnd = $("#voice-end");
 const voiceRetry = $("#voice-retry");
 const transparency = $("#transparency");
+const tabs = $(".tabs");
+const tabLinks = [...tabs.querySelectorAll("a")];
 const historyKey = "tyson.conversation.v1";
 
 function read(key, fallback) {
@@ -94,7 +96,7 @@ function showView(next) {
   for (const id of ["chat", "voice", "settings"]) $("#" + id).hidden = id !== next;
   $("#chat-controls").hidden = next !== "chat";
   voiceEnd.hidden = next !== "voice";
-  for (const tab of $(".tabs").querySelectorAll("a")) {
+  for (const tab of tabLinks) {
     if (tab.hash === (next === "settings" ? "#settings" : "#chat")) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
@@ -138,9 +140,71 @@ window.addEventListener("pageshow", event => {
   if (event.persisted && view === "voice") showVoiceState("Разговор завершён.", "idle", true);
 });
 window.addEventListener("hashchange", () => showView(location.hash === "#settings" ? "settings" : "chat"));
-for (const link of document.querySelectorAll(".tabs a")) {
+for (const link of tabLinks) {
   link.addEventListener("click", () => showView(link.hash === "#settings" ? "settings" : "chat"));
 }
+
+let tabDrag;
+let suppressDragClick = false;
+tabs.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0 || tabDrag) return;
+  suppressDragClick = false;
+  const active = event.target.closest(".tab[aria-current]");
+  if (!active) return;
+
+  const [chat, settings] = tabLinks.map(link => link.getBoundingClientRect());
+  const transform = getComputedStyle(tabs, "::before").transform;
+  const startOffset = new DOMMatrixReadOnly(transform === "none" ? undefined : transform).m41;
+  tabDrag = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    startOffset,
+    distance: settings.left - chat.left,
+    dragging: false
+  };
+  active.setPointerCapture(event.pointerId);
+});
+
+function dragOffset(clientX) {
+  return Math.max(0, Math.min(tabDrag.distance, tabDrag.startOffset + clientX - tabDrag.startX));
+}
+
+tabs.addEventListener("pointermove", event => {
+  if (tabDrag?.pointerId !== event.pointerId) return;
+  if (!tabDrag.dragging) {
+    const horizontal = Math.abs(event.clientX - tabDrag.startX);
+    if (horizontal < 6 || horizontal <= Math.abs(event.clientY - tabDrag.startY)) return;
+    tabDrag.dragging = true;
+    tabs.setAttribute("data-dragging", "");
+  }
+  tabs.style.setProperty("--tab-drag-offset", dragOffset(event.clientX) + "px");
+});
+
+function finishTabDrag(event) {
+  if (tabDrag?.pointerId !== event.pointerId) return;
+  const dragged = tabDrag.dragging;
+  const destination = dragged && event.type === "pointerup"
+    ? tabLinks[dragOffset(event.clientX) >= tabDrag.distance / 2 ? 1 : 0]
+    : null;
+  tabDrag = undefined;
+  if (!dragged) return;
+
+  suppressDragClick = true;
+  tabs.removeAttribute("data-dragging");
+  tabs.style.removeProperty("--tab-drag-offset");
+  if (destination && !destination.hasAttribute("aria-current")) destination.click();
+}
+
+tabs.addEventListener("pointerup", finishTabDrag);
+tabs.addEventListener("pointercancel", finishTabDrag);
+tabs.addEventListener("lostpointercapture", finishTabDrag);
+tabs.addEventListener("dragstart", event => event.preventDefault());
+tabs.addEventListener("click", event => {
+  if (!suppressDragClick || event.detail === 0) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, { capture: true });
 
 composer.addEventListener("submit", async event => {
   event.preventDefault();

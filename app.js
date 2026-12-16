@@ -39,7 +39,8 @@ let happyTimer;
 let view = "chat";
 
 function endpoint(path) {
-  return new URL("/api/" + path, apiBase || location.origin);
+  const isGitHubPages = location.hostname.endsWith(".github.io");
+  return new URL("/api/" + path, isGitHubPages && apiBase ? apiBase : location.origin);
 }
 
 function renderMessages() {
